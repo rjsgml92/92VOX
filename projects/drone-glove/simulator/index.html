@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>드론 체험 부스 | 연습 → 운영자 확인</title>
+<style>
+
+:root{font-family:'Noto Sans KR',system-ui,sans-serif;color:#183327;background:#eaf4ee}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;overflow-x:hidden;background:linear-gradient(135deg,#e5f2ec,#f7f3e8)}
+.app{max-width:1500px;margin:auto;padding:22px 24px 18px}.top{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:17px}.brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:15px;background:#1f7055;color:white;display:grid;place-items:center;font-size:26px;box-shadow:0 8px 16px #1f705533}.eyebrow{font-size:11px;font-weight:900;letter-spacing:3px;color:#43836b}.top h1{margin:0;font-size:clamp(21px,2.5vw,31px);letter-spacing:-1.5px}.status{background:#fff;border:1px solid #d6e7dc;padding:9px 14px;border-radius:30px;display:flex;align-items:center;gap:8px;box-shadow:0 4px 18px #234c3020;font-size:13px;font-weight:800}.status i{height:9px;width:9px;background:#21b57b;border-radius:50%;box-shadow:0 0 0 4px #21b57b22}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:18px}.scene{height:min(69vh,690px);min-height:470px;position:relative;border-radius:25px;overflow:hidden;background:#9cd7ff;box-shadow:0 15px 45px #355e4330;border:6px solid #fff}.scene canvas{height:100%;width:100%;display:block}.corner{position:absolute;pointer-events:none}.scene-title{left:22px;top:20px;color:white;text-shadow:0 2px 10px #124f5780}.scene-title strong{display:block;font-size:20px;font-weight:900}.scene-title small{font-size:11px;font-weight:700;opacity:.95}.height-chip{top:18px;right:18px;background:#ffffffec;color:#225943;padding:12px 17px;border-radius:15px;box-shadow:0 8px 23px #16442d20;text-align:right}.height-chip small{font-size:11px;font-weight:800;color:#739182;display:block}.height-chip strong{font-family:Nunito,system-ui;font-size:29px;line-height:1.1}.height-chip span{font-size:13px}.prompt{bottom:22px;left:50%;transform:translateX(-50%);background:#173e32db;color:white;border:1px solid #ffffff33;border-radius:40px;padding:11px 20px;font-size:14px;font-weight:800;white-space:nowrap;backdrop-filter:blur(10px);box-shadow:0 8px 18px #16422b33}.panel{background:#fff;border:1px solid #dbe9df;border-radius:25px;padding:21px;display:flex;flex-direction:column;gap:17px;box-shadow:0 15px 45px #355e431b}.panel-title{display:flex;align-items:center;justify-content:space-between}.panel h2{font-size:18px;margin:0;font-weight:900;letter-spacing:-.5px}.panel .micro{font-size:11px;color:#65907b;font-weight:900}.instruction{background:#eff7f0;border-radius:17px;padding:16px}.instruction b{font-size:13px}.instruction p{font-size:12px;line-height:1.9;margin:6px 0 0;color:#567363}.control{display:flex;flex-direction:column;gap:12px}.ctrlbtn{border:0;border-radius:19px;min-height:96px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:18px;user-select:none;touch-action:none;transition:transform .13s,filter .13s,box-shadow .13s;font-family:inherit;outline-offset:3px}.ctrlbtn:active,.ctrlbtn.pressed{transform:scale(.975);filter:brightness(.94)}.ctrlbtn.up{background:#237f5c;color:#fff;box-shadow:0 6px 0 #176143}.ctrlbtn.down{background:#e6f1e9;color:#265c45;box-shadow:0 6px 0 #c5dfcc}.ctrlbtn .arrow{font-family:Arial;font-size:39px;line-height:1;font-weight:900}.ctrlbtn .cta{display:flex;flex-direction:column;text-align:left;gap:2px}.ctrlbtn strong{font-size:19px;font-weight:900}.ctrlbtn small{font-size:12px;font-weight:700;opacity:.8}.indicator{display:grid;grid-template-columns:1fr 1fr;gap:8px}.indicator>div{border:1px solid #e3eae5;padding:12px 9px;text-align:center;border-radius:13px}.indicator small{display:block;color:#82978b;font-size:10px;font-weight:800}.indicator strong{display:block;font-size:16px;margin-top:3px}.klabel{display:inline-block;border:1px solid #cadacf;border-bottom-width:3px;padding:3px 7px;border-radius:6px;font-size:12px;background:white;margin:0 2px}.reset{width:100%;border:1px solid #d4e3d9;background:#fff;color:#47765c;padding:12px;border-radius:13px;font:800 12px inherit;cursor:pointer}.reset:hover{background:#f0f7f1}.note{font-size:10px;color:#91a79a;line-height:1.6;text-align:center;margin-top:auto}.bottom{margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;color:#698675;font-size:11px;font-weight:700}.flexstate{color:#2a7555;font-weight:900}.mobile-tip{display:none}@media(max-width:900px){.app{padding:12px}.main{grid-template-columns:1fr}.scene{height:54vh;min-height:360px}.panel{gap:11px;padding:16px}.control{display:grid;grid-template-columns:1fr 1fr}.ctrlbtn{min-height:87px}.instruction{padding:12px}.bottom{flex-wrap:wrap}.mobile-tip{display:inline}}@media(max-width:460px){.top h1{font-size:20px}.status{font-size:11px;padding:8px}.logo{width:40px;height:40px}.scene{min-height:320px;height:45vh;border-width:4px}.prompt{font-size:11px;padding:10px 12px}.height-chip{padding:8px 12px}.height-chip strong{font-size:23px}.scene-title{left:14px;top:15px}.scene-title strong{font-size:15px}.ctrlbtn strong{font-size:16px}.ctrlbtn .arrow{font-size:30px}}
+
+.stagebar{display:flex;gap:9px;margin-bottom:15px;align-items:stretch}.stage{flex:1;background:#fff;border:1px solid #d3e5d8;border-radius:13px;padding:12px 14px;color:#6d8977;font-size:13px;font-weight:800}.stage.active{border-color:#25835e;background:#e8f5ec;color:#176348}.stage b{display:block;font-size:10px;letter-spacing:1px;margin-bottom:4px}.operator{border:1px solid #d2e5d6;background:#f8fbf8;border-radius:15px;padding:12px;display:flex;flex-direction:column;gap:10px}.operator strong{font-size:13px}.operator p{font-size:11px;line-height:1.6;color:#647c6c;margin:0}.operator button{border:0;border-radius:10px;background:#246c50;color:#fff;padding:12px;font:800 12px system-ui;cursor:pointer}.operator button:disabled{background:#b4c9ba;cursor:not-allowed}.operator .secondary{background:#e2ede6;color:#245b43}.tiny{font-size:11px;color:#637d6e}.warning{color:#915c1d;background:#fff4df;border-radius:10px;padding:10px;font-size:11px;line-height:1.55;font-weight:700}
+@media(max-width:800px){.stagebar{flex-wrap:wrap}.stage{min-width:42%}}
+</style>
+</head><body>
+<div class="app">
+<header class="top"><div class="brand"><div class="logo">✦</div><div><div class="eyebrow">DRONE EXPERIENCE</div><h1>하늘을 움직여 봐! <span style="color:#2b8d64">🚁</span></h1></div></div><div class="status"><i></i><span id="conn">센서 연결 확인 중</span></div></header>
+<div class="stagebar"><div class="stage active" id="step1"><b>STEP 01</b>센서 연습 · 20초</div><div class="stage" id="step2"><b>STEP 02</b>운영자 안전 확인</div><div class="stage" id="step3"><b>STEP 03</b>10초 가상 체험</div></div>
+<div class="main"><section class="scene" aria-label="드론 공원 시뮬레이션"><canvas id="park"></canvas><div class="corner scene-title"><strong>🌳 그린 파크</strong><small>DRONE TRAINING ZONE</small></div><div class="corner height-chip"><small>현재 고도</small><strong id="alt">1.5</strong> <span>m</span></div><div class="corner prompt" id="prompt">플렉스 센서를 연결하는 중입니다...</div></section>
+<aside class="panel"><div class="panel-title"><h2>🖐 플렉스 장갑 조종</h2><span class="micro">LIVE SENSOR</span></div>
+<div class="instruction"><b id="phaseHeading">연습 단계: 손가락을 굽혀 보세요!</b><p>① FLEX 1 굽히기 → 상승<br>② FLEX 2 굽히기 → 하강<br>③ 손가락 펴기 → 제자리 정지<br>④ 둘 다 굽히기 → 정지</p></div>
+<div class="indicator"><div><small>FLEX 1 · 상승</small><strong id="flex1">연결 중</strong><small id="raw1">ADC —</small></div><div><small>FLEX 2 · 하강</small><strong id="flex2">연결 중</strong><small id="raw2">ADC —</small></div></div>
+<div class="indicator"><div><small>비행 상태</small><strong id="flightState">대기 중</strong></div><div><small>조종 입력</small><strong id="sensorState">대기 중</strong></div></div>
+<div class="operator"><strong id="timerLabel">연습: 20초 남음</strong><p id="operatorNote">FLEX 1과 FLEX 2를 각각 한 번 이상 인식시키면 연습을 완료할 수 있습니다.</p><button id="operatorNext" disabled>연습 완료 후 다음 단계</button><button id="operatorDemo" class="secondary" disabled>가상 10초 체험 시작</button><button id="allReset" class="secondary">다음 참가자 · 처음부터</button><div class="warning">실제 Tello 비행은 잠금 상태입니다. 이전에 보고된 갑작스러운 착륙·추락 문제가 해결되고 보호망·운영자 통제가 확보되기 전에는 방문객 비행을 진행하지 마세요.</div></div><button class="reset" id="reset">↻ 화면 속 드론 높이 초기화</button><div class="note">ESP32 플렉스 센서 연결형 부스 웹사이트입니다.<br>연습과 10초 체험은 모두 가상이며 Tello로 명령을 보내지 않습니다.</div></aside></div>
+<footer class="bottom"><span>🌳 그린 파크 · 가상 드론 비행 체험</span><span>연결 주소: <b>http://192.168.4.1</b> · 센서값 0.12초 간격 갱신</span></footer>
+</div>
+<script>
+(()=>{
+'use strict';
+const canvas=document.getElementById('park'),ctx=canvas.getContext('2d');
+let W=0,H=0,dpr=1,alt=1.5,targetAlt=1.5,velocity=0,t=0,last=performance.now(),up=false,down=false;
+const MIN=.35,MAX=5.5,START=1.5;
+const altEl=document.getElementById('alt'),flightEl=document.getElementById('flightState'),sensorEl=document.getElementById('sensorState'),prompt=document.getElementById('prompt');
+const connEl=document.getElementById('conn');
+let lastSignal=0, busy=false, initialized=false;
+let phase='practice', practiceSeconds=20, demoSeconds=10, seenUp=false, seenDown=false, nextTick=Date.now();
+const el=id=>document.getElementById(id);
+function setPhase(next){phase=next; nextTick=Date.now(); ['step1','step2','step3'].forEach((id,i)=>el(id).classList.toggle('active',i===({practice:0,operator:1,demo:2,done:2}[phase])));updatePhase();}
+function updatePhase(){
+ const active=phase==='practice', run=phase==='demo';
+ el('timerLabel').textContent=active?'연습: '+practiceSeconds+'초 남음':phase==='operator'?'연습 완료 · 운영자 확인':run?'가상 체험: '+demoSeconds+'초 남음':'체험 완료!';
+ el('phaseHeading').textContent=active?'연습 단계: 두 센서를 각각 굽혀 보세요':phase==='operator'?'운영자 안전 확인 단계':run?'10초 가상 조종 체험':'수고했어요! 다음 참가자 준비';
+ el('operatorNote').textContent=active?'상승 '+(seenUp?'✓':'○')+' / 하강 '+(seenDown?'✓':'○')+' · 두 동작을 인식하고 20초 연습하세요.':phase==='operator'?'현재 실제 비행은 비활성화되어 있습니다. 아래 버튼으로 10초 가상 체험을 진행하세요.':run?'플렉스 센서로 드론을 움직여 보세요. 제한 시간 뒤에는 자동으로 조종이 종료됩니다.':'운영자가 다음 참가자를 위해 초기화해 주세요.';
+ el('operatorNext').disabled=!(active&&practiceSeconds===0&&seenUp&&seenDown);
+ el('operatorNext').style.display=active?'block':'none';
+ el('operatorDemo').disabled=phase!=='operator'; el('operatorDemo').style.display=phase==='operator'?'block':'none';
+}
+el('operatorNext').addEventListener('click',()=>{if(phase==='practice'&&practiceSeconds===0&&seenUp&&seenDown)setPhase('operator')});
+el('operatorDemo').addEventListener('click',()=>{if(phase==='operator'){demoSeconds=10;setPhase('demo')}});
+el('allReset').addEventListener('click',()=>{up=false;down=false;seenUp=false;seenDown=false;practiceSeconds=20;demoSeconds=10;targetAlt=START;alt=START;setPhase('practice')});
+setPhase('practice');
+setInterval(()=>{if(Date.now()-lastSignal>2000||!initialized)return;let n=Date.now();if(n-nextTick<1000)return;nextTick=n;if(phase==='practice'&&practiceSeconds>0){practiceSeconds--;updatePhase()}else if(phase==='demo'){if(demoSeconds>0)demoSeconds--;if(demoSeconds===0){up=false;down=false;setPhase('done')}else updatePhase()}},200);
+async function poll(){
+ if(busy)return; busy=true;
+ try{
+  const res=await fetch('/state',{cache:'no-store',signal:AbortSignal.timeout(1500)});
+  if(!res.ok)throw new Error('HTTP '+res.status);
+  const state=await res.json();
+  up=!!state.up;down=!!state.down;lastSignal=Date.now();
+  if(phase==='practice'){if(up&&!down)seenUp=true;if(down&&!up)seenDown=true;updatePhase()}
+  connEl.textContent='● 센서 연결됨';
+  document.getElementById('flex1').textContent=up?'● 굽힘':'○ 펴짐';
+  document.getElementById('flex2').textContent=down?'● 굽힘':'○ 펴짐';
+  document.getElementById('raw1').textContent='ADC '+state.f1+' / 기준 '+state.base1;
+  document.getElementById('raw2').textContent='ADC '+state.f2+' / 기준 '+state.base2;
+  initialized=true;
+ }catch(e){
+  if(Date.now()-lastSignal>1800){up=false;down=false;connEl.textContent='● 연결 끊김';}
+ }finally{busy=false;}
+}
+setInterval(poll,120);poll();
+const clouds=[{x:.12,y:.15,s:.75},{x:.54,y:.12,s:1.1},{x:.83,y:.22,s:.7}];
+const trees=[{x:.02,y:.7,s:1.5},{x:.125,y:.58,s:.85},{x:.21,y:.54,s:.65},{x:.8,y:.55,s:.7},{x:.92,y:.62,s:1.1},{x:1.02,y:.75,s:1.5},{x:.73,y:.51,s:.5},{x:.38,y:.505,s:.55}];
+function resize(){const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
+new ResizeObserver(resize).observe(canvas);resize();
+function ellipse(x,y,rx,ry,color){ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,Math.max(0,rx),Math.max(0,ry),0,0,Math.PI*2);ctx.fill()}
+function roundRect(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+function line(x1,y1,x2,y2,color,width){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
+function cloud(x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ellipse(0,0,43,14,'#ffffffc7');ellipse(-22,-10,21,19,'#ffffffdd');ellipse(4,-17,31,26,'#ffffffef');ellipse(32,-6,23,19,'#ffffffdf');ctx.restore()}
+function tree(x,base,s,seed){const h=H*.20*s,r=H*.077*s;line(x,base,x,base-h*.8,'#8b5b35',Math.max(4,12*s));ellipse(x,base,21*s,5*s,'#44783f24');ellipse(x-r*.52,base-h*.84,r*.84,r*.8,'#317e4d');ellipse(x+r*.43,base-h*.85,r*.9,r*.86,'#338b56');ellipse(x,base-h*1.06,r,r*.99,'#3d9d60');ellipse(x-r*.28,base-h*1.22,r*.48,r*.43,'#66b876');ellipse(x+r*.28,base-h*.99,r*.45,r*.37,'#56af6e')}
+function grass(){const horizon=H*.515;const sky=ctx.createLinearGradient(0,0,0,horizon);sky.addColorStop(0,'#7cc5f9');sky.addColorStop(1,'#d8eefb');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);ellipse(W*.84,H*.14,H*.045,H*.045,'#fff5c1a8');clouds.forEach(c=>cloud((c.x+Math.sin(t*.035+c.x)*.02)*W,c.y*H,c.s*W/800));
+ctx.fillStyle='#8ccaa0';ctx.beginPath();ctx.moveTo(0,horizon+H*.025);ctx.quadraticCurveTo(W*.21,horizon-H*.12,W*.43,horizon);ctx.quadraticCurveTo(W*.72,horizon-H*.11,W,horizon-H*.02);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+ctx.fillStyle='#72b978';ctx.beginPath();ctx.moveTo(0,horizon+H*.035);ctx.quadraticCurveTo(W*.4,horizon-H*.04,W*.68,horizon+H*.02);ctx.quadraticCurveTo(W*.88,horizon-H*.03,W,horizon+H*.01);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+// park trail
+ctx.fillStyle='#dfcda1';ctx.beginPath();ctx.moveTo(W*.42,H*.54);ctx.bezierCurveTo(W*.43,H*.67,W*.39,H*.78,W*.15,H);ctx.lineTo(W*.77,H);ctx.bezierCurveTo(W*.57,H*.80,W*.56,H*.67,W*.54,H*.54);ctx.fill();
+ctx.strokeStyle='#f4e7c5';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(W*.42,H*.54);ctx.bezierCurveTo(W*.43,H*.67,W*.39,H*.78,W*.15,H);ctx.moveTo(W*.54,H*.54);ctx.bezierCurveTo(W*.56,H*.67,W*.57,H*.80,W*.77,H);ctx.stroke();
+// simple grass details, seeded deterministic
+for(let i=0;i<110;i++){let xx=((i*137.508)%1000)/1000*W;let yy=(.54+(((i*67.37)%1000)/1000)*.46)*H;if(xx>W*.34&&xx<W*.68&&yy>H*.68)continue;let len=(2+(i%4))*H/560;line(xx,yy,xx+2,yy-len,i%3?'#3f985638':'#dff4a855',1.5)}
+// blossoms
+for(let i=0;i<23;i++){const xx=((i*241.3)%1000)/1000*W,yy=(.59+((i*89.7)%1000)/1000*.38)*H;if(xx>W*.32&&xx<W*.67&&yy>H*.73)continue;ellipse(xx,yy,1.6,1.6,i%3?'#f5e7b1':'#fff9e4')}
+}
+function bench(x,y,s){line(x-24*s,y-20*s,x+24*s,y-20*s,'#a26f45',7*s);line(x-23*s,y-30*s,x+23*s,y-30*s,'#ac7a4c',8*s);line(x-16*s,y-15*s,x-17*s,y+1*s,'#5a655e',3*s);line(x+16*s,y-15*s,x+17*s,y+1*s,'#5a655e',3*s)}
+function drone(x,y,scale,phase){ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);let bob=Math.sin(t*2.8)*2;ctx.translate(0,bob);let tip=Math.sin(t*1.2)*.025;ctx.rotate(tip);
+// landing legs
+line(-24,8,-29,25,'#4d6268',5);line(24,8,29,25,'#4d6268',5);line(-37,25,-19,25,'#4d6268',4);line(19,25,37,25,'#4d6268',4);
+// arms
+line(-10,-4,-69,-25,'#f7fbf8',13);line(10,-4,69,-25,'#f7fbf8',13);line(-10,3,-60,18,'#dcece8',11);line(10,3,60,18,'#dcece8',11);
+// dark prop mounts
+[[-70,-26],[70,-26],[-62,19],[62,19]].forEach(([px,py],i)=>{ellipse(px,py+2,15,7,'#1e444b');ellipse(px,py-3,11,5,'#718f95');let swipe=.45+Math.abs(Math.sin(t*30+i))*.35;ellipse(px,py-8,31,3,'rgba(37,79,78,'+swipe*.4+')');ellipse(px,py-8,24,2,'#e5f5ec99')});
+// body shadow and shell
+ellipse(0,10,33,16,'#173b4866');roundRect(-37,-18,74,34,16,'#eaf5f3');roundRect(-31,-21,62,27,13,'#ffffff');roundRect(-14,-14,28,14,7,'#cfdfd7');ellipse(-12,0,3,3,'#4eab6d');ellipse(12,0,3,3,'#4eab6d');ellipse(0,12,7,5,'#3d5962');ellipse(0,13,3,3,'#1c303b');ctx.restore()}
+function render(now){let dt=Math.min((now-last)/1000,.05);last=now;t+=dt;
+const enabled=phase==='practice'||phase==='demo';const dir=enabled?((up&&!down?1:0)-(down&&!up?1:0)):0;targetAlt=Math.max(MIN,Math.min(MAX,targetAlt+dir*1.05*dt));alt+=(targetAlt-alt)*Math.min(1,dt*8);
+ctx.clearRect(0,0,W,H);grass();trees.slice().sort((a,b)=>a.y-b.y).forEach((a,i)=>tree(a.x*W,a.y*H,a.s*Math.min(1.1,W/720),i));bench(W*.74,H*.64,Math.min(1,W/850));
+// drone vertical position and shadow, with altitude metric
+const gY=H*.81,droneY=H*(.73-(alt-MIN)/(MAX-MIN)*.47);let scale=Math.min(1.35,Math.max(.58,W/840));
+ellipse(W*.51,gY,Math.max(20,53*scale+(alt-1)*4),Math.max(6,12*scale+(alt-1)*1.5),'#1a4f3828');ellipse(W*.51,gY,24*scale,5*scale,'#164d3420');
+// altitude guide
+ctx.save();ctx.setLineDash([5,7]);line(W*.51+65*scale,droneY+12,W*.51+65*scale,gY,'#ffffff95',2);ctx.restore();
+drone(W*.51,droneY,scale,t);
+altEl.textContent=alt.toFixed(1);let mode=dir>0?'상승 중':dir<0?'하강 중':'제자리 비행';flightEl.textContent='● '+mode;sensorEl.textContent=dir>0?'FLEX 1 ON':dir<0?'FLEX 2 ON':up&&down?'동시 입력':'대기 중';
+prompt.textContent=phase==='done'?'체험 완료 · 운영자를 불러주세요':phase==='operator'?'연습 완료 · 운영자 확인 단계':!initialized?'플렉스 센서를 연결하는 중입니다...':dir>0?'↑ 상승 중! 손가락을 펴면 멈춰요':dir<0?'↓ 하강 중! 손가락을 펴면 멈춰요':up&&down?'두 센서 동시 입력 · 정지':'손가락을 굽혀 상승 또는 하강하세요';
+requestAnimationFrame(render)}
+document.getElementById('reset').addEventListener('click',()=>{targetAlt=START;alt=START});
+requestAnimationFrame(render);
+})();
+</script>
+</body></html>

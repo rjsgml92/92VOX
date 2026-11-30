@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f6">
+  <meta name="description" content="학교 학생들을 위한 급식·학사일정 통합 웹사이트">
+  <title>가림허브</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="index.html"><span class="brand-mark">GH</span>가림허브</a>
+      <nav class="desktop-nav" aria-label="주요 메뉴">
+        <a class="active" href="index.html">홈</a>
+        <a href="meal.html">급식</a>
+        <a href="calendar.html">학사일정</a>
+      </nav>
+    </header>
+
+    <main class="page">
+      <section class="welcome">
+        <div>
+          <div class="kicker">GARIM STUDENT HUB</div>
+          <h1>오늘 필요한 학교 정보</h1>
+          <p>찾으러 다니지 말고, 여기서 바로 확인하세요.</p>
+        </div>
+        <div class="date-chip" id="today-label"></div>
+      </section>
+
+      <section class="dashboard" aria-label="오늘의 정보">
+        <article class="panel panel-pad today-meal">
+          <div class="panel-label"><span>오늘의 급식</span><a href="meal.html">전체 보기 →</a></div>
+          <div id="today-meal">
+            <div class="state"><div><strong>급식 확인 중</strong>오늘 메뉴를 불러오고 있어요.</div></div>
+          </div>
+        </article>
+
+        <article class="panel panel-pad schedule-preview">
+          <div class="panel-label"><span>다가오는 일정</span><a href="calendar.html">달력 보기 →</a></div>
+          <div id="upcoming-events">
+            <div class="state"><div><strong>일정 확인 중</strong>공식 일정을 불러오고 있어요.</div></div>
+          </div>
+        </article>
+      </section>
+
+      <div class="section-head"><h2>빠른 이동</h2><p>자주 찾는 기능</p></div>
+      <section class="quick-grid">
+        <a class="quick-card" href="meal.html"><div class="icon">🍱</div><strong>급식표</strong><span>이번 주 식단과 칼로리</span></a>
+        <a class="quick-card" href="calendar.html"><div class="icon">🗓️</div><strong>학사일정</strong><span>시험과 학교 행사</span></a>
+      </section>
+    </main>
+
+    <footer>학교 학생들을 위한 가림허브</footer>
+  </div>
+
+  <nav class="mobile-nav" aria-label="모바일 메뉴">
+    <a class="active" href="index.html"><span>⌂</span>홈</a>
+    <a href="meal.html"><span>🍱</span>급식</a>
+    <a href="calendar.html"><span>🗓️</span>일정</a>
+  </nav>
+
+  <script>
+    const API_KEY = 'YOUR_NEIS_API_KEY';
+    const OFFICE = 'YOUR_EDUCATION_OFFICE_CODE';
+    const SCHOOL = 'YOUR_SCHOOL_CODE';
+    const today = new Date();
+
+    const fmt = (date) => `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, '0')}${String(date.getDate()).padStart(2, '0')}`;
+    const esc = (value) => {
+      const element = document.createElement('div');
+      element.textContent = String(value ?? '');
+      return element.innerHTML;
+    };
+
+    document.getElementById('today-label').textContent = new Intl.DateTimeFormat('ko-KR', {
+      month: 'long', day: 'numeric', weekday: 'long'
+    }).format(today);
+
+    async function loadTodayMeal() {
+      const params = new URLSearchParams({
+        KEY: API_KEY,
+        Type: 'json',
+        ATPT_OFCDC_SC_CODE: OFFICE,
+        SD_SCHUL_CODE: SCHOOL,
+        MLSV_YMD: fmt(today)
+      });
+
+      try {
+        const response = await fetch(`https://open.neis.go.kr/hub/mealServiceDietInfo?${params}`);
+        if (!response.ok) throw new Error('급식 API 요청 실패');
+        const data = await response.json();
+        const row = data.mealServiceDietInfo?.[1]?.row?.[0];
+
+        if (!row) {
+          document.getElementById('today-meal').innerHTML = '<div class="meal-name">오늘은 등록된 급식이 없어요.</div><div class="meal-meta">급식 페이지에서 다른 날짜를 확인해 보세요.</div>';
+          return;
+        }
+
+        const items = row.DDISH_NM.split('<br/>')
+          .map((item) => item.replace(/\([^)]*\)/g, '').trim())
+          .filter(Boolean);
+
+        document.getElementById('today-meal').innerHTML = `
+          <div class="meal-name">${items.map((item) => `<div>${esc(item)}</div>`).join('')}</div>
+          <div class="meal-meta">약 ${esc(row.CAL_INFO)}</div>`;
+      } catch (error) {
+        document.getElementById('today-meal').innerHTML = '<div class="meal-name">급식을 불러오지 못했어요.</div><div class="meal-meta">잠시 후 다시 확인해 주세요.</div>';
+      }
+    }
+
+    async function loadUpcoming() {
+      const end = new Date(today);
+      end.setDate(end.getDate() + 45);
+      const params = new URLSearchParams({
+        KEY: API_KEY,
+        Type: 'json',
+        pSize: '100',
+        ATPT_OFCDC_SC_CODE: OFFICE,
+        SD_SCHUL_CODE: SCHOOL,
+        AA_FROM_YMD: fmt(today),
+        AA_TO_YMD: fmt(end)
+      });
+
+      try {
+        const response = await fetch(`https://open.neis.go.kr/hub/SchoolSchedule?${params}`);
+        if (!response.ok) throw new Error('학사일정 API 요청 실패');
+        const data = await response.json();
+        const rows = data.SchoolSchedule?.[1]?.row ?? [];
+        const unique = [];
+
+        rows.forEach((event) => {
+          if (!unique.some((saved) => saved.EVENT_NM === event.EVENT_NM && saved.AA_YMD === event.AA_YMD)) unique.push(event);
+        });
+
+        const html = unique.slice(0, 4).map((event) => {
+          const date = event.AA_YMD;
+          return `<div class="event-row">
+            <div class="event-date">${Number(date.slice(4, 6))}월<br>${Number(date.slice(6, 8))}일</div>
+            <div class="event-info"><strong>${esc(event.EVENT_NM)}</strong><span>학교 공식 학사일정</span></div>
+          </div>`;
+        }).join('');
+
+        document.getElementById('upcoming-events').innerHTML = html || '<div class="state"><div><strong>예정된 주요 일정이 없어요.</strong>새 일정이 등록되면 여기에 표시됩니다.</div></div>';
+      } catch (error) {
+        document.getElementById('upcoming-events').innerHTML = '<div class="state"><div><strong>일정을 불러오지 못했어요.</strong>잠시 후 다시 확인해 주세요.</div></div>';
+      }
+    }
+
+    loadTodayMeal();
+    loadUpcoming();
+  </script>
+</body>
+</html>

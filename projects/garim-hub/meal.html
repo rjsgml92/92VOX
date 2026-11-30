@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f6">
+  <meta name="description" content="학교 월별·주별 급식 정보">
+  <title>급식 · 가림허브</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="index.html"><span class="brand-mark">GH</span>가림허브</a>
+      <nav class="desktop-nav" aria-label="주요 메뉴">
+        <a href="index.html">홈</a><a class="active" href="meal.html">급식</a><a href="calendar.html">학사일정</a>
+      </nav>
+    </header>
+
+    <main class="page">
+      <section class="page-title"><div class="kicker">SCHOOL MEALS</div><h1>이번 주 급식</h1><p>공식 나이스에 등록된 식단을 날짜별로 확인하세요.</p></section>
+      <div class="toolbar">
+        <div class="control-group">
+          <button class="icon-btn" id="prev" aria-label="이전 달">←</button>
+          <select class="select" id="month-select" aria-label="조회할 달"></select>
+          <button class="icon-btn" id="next" aria-label="다음 달">→</button>
+        </div>
+        <button class="soft-btn" id="current">이번 달로</button>
+      </div>
+      <div class="week-tabs" id="week-tabs"></div>
+      <section class="meal-grid" id="meal-grid" aria-live="polite"><div class="state"><div><strong>급식표를 불러오는 중</strong>잠시만 기다려 주세요.</div></div></section>
+    </main>
+  </div>
+
+  <nav class="mobile-nav" aria-label="모바일 메뉴">
+    <a href="index.html"><span>⌂</span>홈</a><a class="active" href="meal.html"><span>🍱</span>급식</a><a href="calendar.html"><span>🗓️</span>일정</a>
+  </nav>
+
+  <script>
+    const API_KEY = 'YOUR_NEIS_API_KEY';
+    const OFFICE = 'YOUR_EDUCATION_OFFICE_CODE';
+    const SCHOOL = 'YOUR_SCHOOL_CODE';
+    const now = new Date();
+    let view = new Date(now.getFullYear(), now.getMonth(), 1);
+    let weeks = {};
+
+    const $ = (selector) => document.querySelector(selector);
+    const fmt = (date) => `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, '0')}${String(date.getDate()).padStart(2, '0')}`;
+    const esc = (value) => {
+      const element = document.createElement('div');
+      element.textContent = String(value ?? '');
+      return element.innerHTML;
+    };
+
+    function monday(date) {
+      const result = new Date(date);
+      const day = result.getDay();
+      result.setDate(result.getDate() - day + (day === 0 ? -6 : 1));
+      return fmt(result);
+    }
+
+    function buildMonths() {
+      const select = $('#month-select');
+      select.innerHTML = '';
+      for (let offset = -12; offset <= 12; offset += 1) {
+        const date = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+        const option = document.createElement('option');
+        option.value = `${date.getFullYear()}-${date.getMonth()}`;
+        option.textContent = `${date.getFullYear()}년 ${date.getMonth() + 1}월`;
+        select.append(option);
+      }
+      select.value = `${view.getFullYear()}-${view.getMonth()}`;
+    }
+
+    function showState(title, message) {
+      $('#meal-grid').innerHTML = `<div class="state"><div><strong>${esc(title)}</strong>${esc(message)}</div></div>`;
+    }
+
+    async function load() {
+      buildMonths();
+      $('#week-tabs').innerHTML = '';
+      showState('급식표를 불러오는 중', '잠시만 기다려 주세요.');
+      const first = new Date(view.getFullYear(), view.getMonth(), 1);
+      const last = new Date(view.getFullYear(), view.getMonth() + 1, 0);
+      const params = new URLSearchParams({
+        KEY: API_KEY, Type: 'json', ATPT_OFCDC_SC_CODE: OFFICE, SD_SCHUL_CODE: SCHOOL,
+        MLSV_FROM_YMD: fmt(first), MLSV_TO_YMD: fmt(last)
+      });
+
+      try {
+        const response = await fetch(`https://open.neis.go.kr/hub/mealServiceDietInfo?${params}`);
+        if (!response.ok) throw new Error('급식 API 요청 실패');
+        const data = await response.json();
+        const rows = data.mealServiceDietInfo?.[1]?.row ?? [];
+        if (!rows.length) {
+          showState('등록된 급식이 없어요.', '다른 달을 선택해 보세요.');
+          return;
+        }
+
+        weeks = {};
+        rows.forEach((meal) => {
+          const value = meal.MLSV_YMD;
+          const date = new Date(Number(value.slice(0, 4)), Number(value.slice(4, 6)) - 1, Number(value.slice(6, 8)));
+          const key = monday(date);
+          (weeks[key] ??= []).push(meal);
+        });
+
+        const keys = Object.keys(weeks).sort();
+        const todayWeek = monday(now);
+        $('#week-tabs').innerHTML = keys.map((key, index) => `<button class="tab" data-key="${key}">${index + 1}주차</button>`).join('');
+        document.querySelectorAll('.tab').forEach((button) => {
+          button.addEventListener('click', () => render(button.dataset.key));
+        });
+        render(keys.includes(todayWeek) ? todayWeek : keys[0]);
+      } catch (error) {
+        showState('급식표를 불러오지 못했어요.', '네트워크 상태를 확인한 뒤 다시 시도해 주세요.');
+      }
+    }
+
+    function render(key) {
+      document.querySelectorAll('.tab').forEach((button) => button.classList.toggle('active', button.dataset.key === key));
+      const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+      const today = fmt(now);
+      $('#meal-grid').innerHTML = weeks[key].map((meal) => {
+        const value = meal.MLSV_YMD;
+        const date = new Date(Number(value.slice(0, 4)), Number(value.slice(4, 6)) - 1, Number(value.slice(6, 8)));
+        const items = meal.DDISH_NM.split('<br/>').map((item) => item.replace(/\([^)]*\)/g, '').trim()).filter(Boolean);
+        return `<article class="meal-card ${value === today ? 'today' : ''}">
+          <div class="meal-card-head"><div><h3>${dayNames[date.getDay()]}요일</h3><div class="subdate">${date.getMonth() + 1}월 ${date.getDate()}일</div></div>${value === today ? '<span class="badge">TODAY</span>' : ''}</div>
+          <div class="menu-list">${items.map((item) => `<div>${esc(item)}</div>`).join('')}</div>
+          <div class="calorie">약 ${esc(meal.CAL_INFO)}</div>
+        </article>`;
+      }).join('');
+    }
+
+    $('#month-select').addEventListener('change', (event) => {
+      const [year, month] = event.target.value.split('-').map(Number);
+      view = new Date(year, month, 1);
+      load();
+    });
+    $('#prev').addEventListener('click', () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); load(); });
+    $('#next').addEventListener('click', () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); load(); });
+    $('#current').addEventListener('click', () => { view = new Date(now.getFullYear(), now.getMonth(), 1); load(); });
+    load();
+  </script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f6">
+  <meta name="description" content="학교 공식 학사일정 달력">
+  <title>학사일정 · 가림허브</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="index.html"><span class="brand-mark">GH</span>가림허브</a>
+      <nav class="desktop-nav" aria-label="주요 메뉴">
+        <a href="index.html">홈</a><a href="meal.html">급식</a><a class="active" href="calendar.html">학사일정</a>
+      </nav>
+    </header>
+
+    <main class="page">
+      <section class="page-title"><div class="kicker">NEIS OFFICIAL SCHEDULE</div><h1>학사일정</h1><p>학교의 공식 일정을 월별로 확인하세요.</p></section>
+      <div class="toolbar">
+        <div class="control-group">
+          <button class="icon-btn" id="prev" aria-label="이전 달">←</button>
+          <select class="select" id="month-select" aria-label="조회할 달"></select>
+          <button class="icon-btn" id="next" aria-label="다음 달">→</button>
+        </div>
+        <button class="soft-btn" id="current">이번 달로</button>
+      </div>
+      <section class="calendar-layout">
+        <article class="panel calendar-panel"><div class="calendar-grid" id="calendar-grid" aria-live="polite"></div></article>
+        <aside class="panel agenda"><h2>이달의 일정</h2><div class="agenda-list" id="agenda"><div class="state"><div><strong>일정 확인 중</strong>공식 일정을 불러오고 있어요.</div></div></div></aside>
+      </section>
+    </main>
+  </div>
+
+  <nav class="mobile-nav" aria-label="모바일 메뉴">
+    <a href="index.html"><span>⌂</span>홈</a><a href="meal.html"><span>🍱</span>급식</a><a class="active" href="calendar.html"><span>🗓️</span>일정</a>
+  </nav>
+
+  <script>
+    const API_KEY = 'YOUR_NEIS_API_KEY';
+    const OFFICE = 'YOUR_EDUCATION_OFFICE_CODE';
+    const SCHOOL = 'YOUR_SCHOOL_CODE';
+    const now = new Date();
+    let view = new Date(now.getFullYear(), now.getMonth(), 1);
+    let events = [];
+
+    const $ = (selector) => document.querySelector(selector);
+    const fmt = (date) => `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, '0')}${String(date.getDate()).padStart(2, '0')}`;
+    const esc = (value) => {
+      const element = document.createElement('div');
+      element.textContent = String(value ?? '');
+      return element.innerHTML;
+    };
+
+    function eventType(title) {
+      if (/방학|휴업|공휴일|대체공휴일|개교기념일|재량휴업/.test(title)) return 'holiday';
+      if (/시험|평가|모의|학력/.test(title)) return 'exam';
+      return 'activity';
+    }
+
+    function buildMonths() {
+      const select = $('#month-select');
+      select.innerHTML = '';
+      for (let offset = -12; offset <= 18; offset += 1) {
+        const date = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+        const option = document.createElement('option');
+        option.value = `${date.getFullYear()}-${date.getMonth()}`;
+        option.textContent = `${date.getFullYear()}년 ${date.getMonth() + 1}월`;
+        select.append(option);
+      }
+      select.value = `${view.getFullYear()}-${view.getMonth()}`;
+    }
+
+    async function load() {
+      buildMonths();
+      $('#calendar-grid').innerHTML = '<div class="state"><div><strong>달력을 불러오는 중</strong>잠시만 기다려 주세요.</div></div>';
+      $('#agenda').innerHTML = '<div class="state"><div><strong>일정 확인 중</strong>공식 일정을 불러오고 있어요.</div></div>';
+      const first = new Date(view.getFullYear(), view.getMonth(), 1);
+      const last = new Date(view.getFullYear(), view.getMonth() + 1, 0);
+      const params = new URLSearchParams({
+        KEY: API_KEY, Type: 'json', pSize: '500', ATPT_OFCDC_SC_CODE: OFFICE, SD_SCHUL_CODE: SCHOOL,
+        AA_FROM_YMD: fmt(first), AA_TO_YMD: fmt(last)
+      });
+
+      try {
+        const response = await fetch(`https://open.neis.go.kr/hub/SchoolSchedule?${params}`);
+        if (!response.ok) throw new Error('학사일정 API 요청 실패');
+        const data = await response.json();
+        const rows = data.SchoolSchedule?.[1]?.row ?? [];
+        events = rows.map((event) => ({
+          day: Number(event.AA_YMD.slice(6, 8)),
+          title: event.EVENT_NM?.trim() || '이름 없는 일정',
+          type: eventType(event.EVENT_NM || '')
+        }));
+        render();
+      } catch (error) {
+        events = [];
+        render();
+        $('#agenda').innerHTML = '<div class="state"><div><strong>일정을 불러오지 못했어요.</strong>잠시 후 다시 확인해 주세요.</div></div>';
+      }
+    }
+
+    function render() {
+      const year = view.getFullYear();
+      const month = view.getMonth();
+      const blankDays = new Date(year, month, 1).getDay();
+      const lastDay = new Date(year, month + 1, 0).getDate();
+      const week = ['일', '월', '화', '수', '목', '금', '토'];
+      let html = week.map((day) => `<div class="weekday">${day}</div>`).join('');
+
+      for (let index = 0; index < blankDays; index += 1) html += '<div class="day empty"></div>';
+      for (let day = 1; day <= lastDay; day += 1) {
+        const isToday = year === now.getFullYear() && month === now.getMonth() && day === now.getDate();
+        const items = events.filter((event) => event.day === day);
+        html += `<div class="day ${isToday ? 'today' : ''}"><span class="day-number">${day}</span>
+          ${items.slice(0, 2).map((event) => `<span class="event-dot ${event.type}" title="${esc(event.title)}">${esc(event.title)}</span>`).join('')}
+          ${items.length > 2 ? `<span class="event-dot">+${items.length - 2}</span>` : ''}</div>`;
+      }
+      $('#calendar-grid').innerHTML = html;
+
+      const groups = [];
+      events.forEach((event) => {
+        const prior = [...groups].reverse().find((group) => group.title === event.title && group.end === event.day - 1);
+        if (prior) prior.end = event.day;
+        else if (!groups.some((group) => group.title === event.title && group.start === event.day)) groups.push({ start: event.day, end: event.day, title: event.title });
+      });
+
+      $('#agenda').innerHTML = groups.map((event) => `<div class="agenda-item">
+        <div class="agenda-day">${month + 1}/${event.start}${event.end !== event.start ? `<br>~${event.end}` : ''}</div>
+        <div class="agenda-text">${esc(event.title)}</div>
+      </div>`).join('') || '<div class="state"><div><strong>등록된 일정이 없어요.</strong>새 일정이 등록되면 표시됩니다.</div></div>';
+    }
+
+    $('#month-select').addEventListener('change', (event) => {
+      const [year, month] = event.target.value.split('-').map(Number);
+      view = new Date(year, month, 1);
+      load();
+    });
+    $('#prev').addEventListener('click', () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); load(); });
+    $('#next').addEventListener('click', () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); load(); });
+    $('#current').addEventListener('click', () => { view = new Date(now.getFullYear(), now.getMonth(), 1); load(); });
+    load();
+  </script>
+</body>
+</html>
